@@ -8,7 +8,7 @@
             "actions": [
                 {
                     "name": "Putter",
-                    "type": "PassThrough",
+                    "type": "Value",
                     "id": "a3f5de6c-1103-4264-accf-8782bce74c81",
                     "expectedControlType": "Vector2",
                     "processors": "",
@@ -17,12 +17,12 @@
                 },
                 {
                     "name": "Power",
-                    "type": "PassThrough",
+                    "type": "Button",
                     "id": "642f189b-3ebd-4f98-8db5-c2023a90e578",
-                    "expectedControlType": "Button",
+                    "expectedControlType": "",
                     "processors": "",
                     "interactions": "",
-                    "initialStateCheck": true
+                    "initialStateCheck": false
                 }
             ],
             "bindings": [
@@ -55,17 +55,6 @@
                     "interactions": "",
                     "processors": "",
                     "groups": "Touch",
-                    "action": "Power",
-                    "isComposite": false,
-                    "isPartOfComposite": false
-                },
-                {
-                    "name": "",
-                    "id": "a58190cf-959b-4bd5-b40a-9d01a95131d5",
-                    "path": "<XRController>/trigger",
-                    "interactions": "",
-                    "processors": "",
-                    "groups": "XR",
                     "action": "Power",
                     "isComposite": false,
                     "isPartOfComposite": false
