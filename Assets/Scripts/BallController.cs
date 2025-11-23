@@ -1,4 +1,3 @@
-using System;
 using UnityEngine;
 
 
@@ -64,9 +63,8 @@ public class BallController : MonoBehaviour
         {
             isDragging = true;
             dragStartPos = GetMouseWorldPosition();
+            Debug.Log("Drag Start Position: " + dragStartPos);
             lineRenderer.enabled = true;
-            Console.WriteLine("Power Input: " + inputManager.PowerInput);
-            Console.WriteLine("Start Pos: " + dragStartPos);
         }
 
         //During Drag
@@ -75,6 +73,8 @@ public class BallController : MonoBehaviour
             dragEndPos = GetMouseWorldPosition();
             //Calculate the distance between start and end positions
             Vector3 forceVec = dragStartPos - dragEndPos;
+
+            Debug.Log("Drag End Position: " + dragEndPos);
 
             //Clamp the line to the max power
             Vector3 clampedForceVec = Vector3.ClampMagnitude(forceVec, maxPower);
