@@ -1,3 +1,4 @@
+using Unity.Entities;
 using UnityEngine;
 
 
@@ -18,10 +19,12 @@ public class BallController : MonoBehaviour
     private Rigidbody rb;
     private LineRenderer lineRenderer;
     private Camera mainCamera;
+    public LayerMask ballLayer;
 
     private Vector3 dragStartPos;
     private Vector3 dragEndPos;
     private bool isDragging = false;
+    private bool startedDrag = false;
     private bool canShoot = true;
 
     void Awake()
@@ -29,6 +32,9 @@ public class BallController : MonoBehaviour
         rb = GetComponent<Rigidbody>();
         lineRenderer = GetComponent<LineRenderer>();
         mainCamera = Camera.main;
+
+        lineRenderer.useWorldSpace = true;
+        lineRenderer.enabled = false;
     }
 
     void Start()
@@ -59,30 +65,68 @@ public class BallController : MonoBehaviour
         if (!canShoot) return;
 
         //Start Drag
-        if (inputManager.PowerInput)
+        if (inputManager.PowerInput && !startedDrag)
         {
-            isDragging = true;
-            dragStartPos = GetMouseWorldPosition();
-            Debug.Log("Drag Start Position: " + dragStartPos);
-            lineRenderer.enabled = true;
+            Ray ray = mainCamera.ScreenPointToRay(inputManager.PutterInput);
+            RaycastHit hit;
+
+            if (Physics.Raycast(ray, out hit, Mathf.Infinity, ballLayer))
+            {
+                startedDrag = true;
+                isDragging = true;
+                dragStartPos = GetMouseWorldPosition();
+                dragEndPos = dragStartPos;
+
+                Debug.Log("Drag Start Position: " + dragStartPos);
+
+                //Enable the line renderer
+                lineRenderer.enabled = true;
+            }
         }
 
         //During Drag
         if (isDragging && inputManager.PowerInput)
         {
             dragEndPos = GetMouseWorldPosition();
+
+            if (dragEndPos == Vector3.zero) dragEndPos = dragStartPos;
             //Calculate the distance between start and end positions
-            Vector3 forceVec = dragStartPos - dragEndPos;
+            Vector3 mouseVector = dragEndPos - dragStartPos;
 
             Debug.Log("Drag End Position: " + dragEndPos);
 
             //Clamp the line to the max power
-            Vector3 clampedForceVec = Vector3.ClampMagnitude(forceVec, maxPower);
+            Vector3 clampedVisual = Vector3.ClampMagnitude(mouseVector, maxPower);
 
             //Draw the line (Point 0 is the ball and Point 1 is the clamped end position)
-            lineRenderer.SetPosition(0, Vector3.zero);
-            lineRenderer.SetPosition(1, clampedForceVec);
+            lineRenderer.SetPosition(0, transform.position);
+            lineRenderer.SetPosition(1, transform.position + clampedVisual);
         }
+
+        if (!inputManager.PowerInput && isDragging)
+        {
+            //End Drag
+            isDragging = false;
+            //Disable the line renderer
+            lineRenderer.enabled = false;
+            //Calculate the force vector
+            Vector3 forceVec = dragStartPos - dragEndPos;
+
+            if (forceVec.magnitude < 0.1f)
+            {
+                startedDrag = false;
+                return; // Ignore very small drags
+            }
+            //Clamp the force vector to the max power
+            Vector3 clampedForceVec = Vector3.ClampMagnitude(forceVec * powerMultiplier, maxPower);
+
+            //Apply the force to the ball
+            rb.AddForce(clampedForceVec, ForceMode.Impulse);
+
+            Debug.Log("Applied Force: " + (clampedForceVec * powerMultiplier));
+        }
+
+        if (!inputManager.PowerInput) startedDrag = false;
     }
 
     Vector3 GetMouseWorldPosition()
@@ -91,7 +135,7 @@ public class BallController : MonoBehaviour
         Ray ray = mainCamera.ScreenPointToRay(inputManager.PutterInput);
 
         //Visualize the raycast on a horizontal plane at y=0
-        Plane groundPlane = new Plane(Vector3.up, Vector3.zero);
+        Plane groundPlane = new Plane(Vector3.up, new Vector3(0, transform.position.y, 0));
 
         //Get the point where the ray intersects the plane
         float rayDistance;
