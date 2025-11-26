@@ -23,14 +23,9 @@ public class BallController : MonoBehaviour
 
     private Vector3 dragStartPos;
     private Vector3 dragEndPos;
-    private bool isDragging = false;
+    public bool isDragging = false;
     private bool startedDrag = false;
     private bool canShoot = true;
-
-    [Header("Camera Settings")]
-    public Transform target; // The target for the camera to follow
-    public float smoothSpeed = 0.125f; // Smoothing speed for camera movement
-    public Vector3 offset; // Offset from the target position
 
     void Awake()
     {
@@ -41,8 +36,6 @@ public class BallController : MonoBehaviour
         lineRenderer.enabled = false;
 
         mainCamera = GetComponentInChildren<Camera>();
-
-        target = this.transform;
     }
 
     void Start()
@@ -66,19 +59,6 @@ public class BallController : MonoBehaviour
         }
 
         ProcessInput();
-    }
-    void LateUpdate()
-    {
-        mainCamera.transform.position = Vector3.Lerp(mainCamera.transform.position, target.position + offset, smoothSpeed);
-
-        mainCamera.transform.LookAt(target);
-
-        Ray ray = mainCamera.ScreenPointToRay(inputManager.PutterInput);
-        RaycastHit hit;
-        if (!Physics.Raycast(ray, out hit, Mathf.Infinity, ballLayer) && inputManager.PowerInput && !isDragging)
-        {
-            mainCamera.transform.RotateAround(target.position, Vector3.up, inputManager.PutterInput.x * 0.1f);
-        }
     }
 
     void ProcessInput()
